@@ -7,6 +7,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.jms.ConnectionFactory;
 import org.apache.activemq.artemis.jms.client.ActiveMQJMSConnectionFactory;
+import org.eclipse.microprofile.config.inject.ConfigProperties;
 
 /**
  * Produces an Artemis {@link ConnectionFactory} from the {@code fluda.jms.artemis.*} properties.
@@ -22,9 +23,11 @@ import org.apache.activemq.artemis.jms.client.ActiveMQJMSConnectionFactory;
 public class ArtemisConnectionFactoryProducer {
 
     @Inject
+    @ConfigProperties
     private ArtemisProperties properties;
 
     @Inject
+    @ConfigProperties
     private JmsProperties sharedProperties;
 
     @Produces

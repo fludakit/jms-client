@@ -1,16 +1,13 @@
 package io.github.fludakit.jms.qpid;
 
 import io.github.fludakit.jms.config.JmsProperties;
-import jakarta.enterprise.context.Dependent;
-import jakarta.enterprise.inject.Produces;
+import io.smallrye.config.inject.ConfigExtension;
 import jakarta.jms.ConnectionFactory;
 import org.apache.qpid.jms.JmsConnectionFactory;
 import org.jboss.weld.environment.se.Weld;
 import org.jboss.weld.environment.se.WeldContainer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -99,38 +96,18 @@ class QpidConnectionFactoryProducerTest {
         }
     }
 
+    /**
+     * The real MicroProfile Config mapping, not a hand-rolled stand-in: the producer injects its
+     * properties with the {@code @ConfigProperties} qualifier, so only the SmallRye Config
+     * extension can satisfy it. The extension is registered explicitly because discovery is off.
+     */
     private static WeldContainer weld() {
         return new Weld()
                 .disableDiscovery()
-                .addBeanClasses(QpidConnectionFactoryProducer.class, PropertiesProducer.class)
+                .addExtensions(new ConfigExtension())
+                .addBeanClasses(QpidConnectionFactoryProducer.class,
+                        QpidProperties.class, JmsProperties.class)
                 .initialize();
-    }
-
-    @Dependent
-    public static class PropertiesProducer {
-        @Produces
-        public QpidProperties qpidProperties() {
-            QpidProperties props = new QpidProperties();
-            props.remoteUri = optional("fluda.jms.qpid.remote-uri");
-            props.username = optional("fluda.jms.qpid.username");
-            props.password = optional("fluda.jms.qpid.password");
-            return props;
-        }
-
-        @Produces
-        public JmsProperties jmsProperties() {
-            JmsProperties props = new JmsProperties();
-            props.username = optional("fluda.jms.username");
-            props.password = optional("fluda.jms.password");
-            props.acknowledgeMode = optional("fluda.jms.acknowledge-mode");
-            props.defaultDestination = optional("fluda.jms.default-destination");
-            return props;
-        }
-
-        private Optional<String> optional(String key) {
-            String value = System.getProperty(key);
-            return Optional.ofNullable(value).filter(v -> !v.isBlank());
-        }
     }
 
     private static void clear(String... keys) {

@@ -7,6 +7,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.jms.ConnectionFactory;
 import org.apache.qpid.jms.JmsConnectionFactory;
+import org.eclipse.microprofile.config.inject.ConfigProperties;
 
 /**
  * Produces a Qpid JMS {@link ConnectionFactory} from the {@code fluda.jms.qpid.*} properties.
@@ -22,9 +23,11 @@ import org.apache.qpid.jms.JmsConnectionFactory;
 public class QpidConnectionFactoryProducer {
 
     @Inject
+    @ConfigProperties
     private QpidProperties properties;
 
     @Inject
+    @ConfigProperties
     private JmsProperties sharedProperties;
 
     @Produces
